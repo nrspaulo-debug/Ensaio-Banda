@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repertório de Ensaio - Banda Cristo Conduz</title>
+    <!-- Tailwind CSS para estilização responsiva e moderna -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Ícones Lucide via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#0f172a',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Cabeçalho Estilizado -->
+    <header class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-blue-900/40">
+        <div class="max-w-3xl mx-auto px-4 py-4 sm:py-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- Identidade da Banda -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 flex items-center justify-center shadow-md shrink-0">
+                        <i data-lucide="music" class="w-6 h-6 stroke-[2.5]"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Banda Cristo Conduz</h1>
+                        </div>
+                        <p class="text-xs sm:text-sm text-blue-200/80 font-medium">Anotações & Repertório de Ensaio</p>
+                    </div>
+                </div>
+
+                <!-- Seletor de Data do Ensaio -->
+                <div class="flex items-center bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3 py-2 sm:w-auto w-full justify-between sm:justify-start gap-2 transition focus-within:ring-2 focus-within:ring-amber-400">
+                    <label for="rehearsalDate" class="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 shrink-0 cursor-pointer">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <span>Data:</span>
+                    </label>
+                    <input 
+                        type="date" 
+                        id="rehearsalDate" 
+                        class="bg-transparent text-white text-sm font-semibold focus:outline-none cursor-pointer [color-scheme:dark]"
+                    >
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- Card do Formulário de Inserção / Edição -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="formTitle" class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-blue-600"></i>
+                    <span>Adicionar Música ao Ensaio</span>
+                </h2>
+                <button 
+                    type="button" 
+                    id="cancelEditBtn" 
+                    onclick="cancelEdit()" 
+                    class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition"
+                >
+                    Cancelar Edição
+                </button>
+            </div>
+
+            <form id="songForm" class="space-y-4">
+                <input type="hidden" id="editId" value="">
+                
+                <!-- 3 Campos Lado a Lado em telas médias/grandes e empilhados no celular -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                    
+                    <!-- Campo 1: Cantor(a) -->
+                    <div class="md:col-span-4">
+                        <label for="singerInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Cantor(a)
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="mic" class="w-4 h-4"></i>
+                            </span>
+                            <input 
+                                type="text" 
+                                id="singerInput" 
+                                list="singersList"
+                                placeholder="Ex: João / Maria" 
+                                required
+                                autocomplete="off"
+                                class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                            >
+                            <!-- Sugestões dinâmicas baseadas nos cantores já digitados no ensaio -->
+                            <datalist id="singersList"></datalist>
+                        </div>
+                    </div>
+
+                    <!-- Campo 2: Nome da Música -->
+                    <div class="md:col-span-5">
+                        <label for="songInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Nome da Música
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="disc-3" class="w-4 h-4"></i>
+                            </span>
+                            <input 
+                                type="text" 
+                                id="songInput" 
+                                placeholder="Ex: Lugar Secreto" 
+                                required
+                                autocomplete="off"
+                                class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Campo 3: Tom Musical -->
+                    <div class="md:col-span-3">
+                        <label for="keyInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Tom
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="music-2" class="w-4 h-4"></i>
+                            </span>
+                            <input 
+                                type="text" 
+                                id="keyInput" 
+                                placeholder="Ex: G, Am..." 
+                                required
+                                autocomplete="off"
+                                class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botão Principal de Submissão -->
+                <div class="pt-1">
+                    <button 
+                        type="submit" 
+                        id="submitBtn"
+                        class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-3 px-5 rounded-xl shadow-sm hover:shadow transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
+                    >
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        <span id="submitBtnText">Adicionar ao Repertório</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Lista do Repertório -->
+        <section class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800">Repertório Definido</h2>
+                    <span id="songCountBadge" class="bg-blue-100 text-blue-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                        0 músicas
+                    </span>
+                </div>
+                <span class="text-xs text-slate-400 flex items-center gap-1">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+                    Salvo automaticamente
+                </span>
+            </div>
+
+            <!-- Estado Vazio -->
+            <div id="emptyState" class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-8 sm:p-10 text-center">
+                <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="list-music" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-700 mb-1">Nenhuma música anotada ainda</h3>
+                <p class="text-sm text-slate-500 max-w-sm mx-auto">
+                    Preencha o cantor(a), a música e o tom acima para montar a lista do ensaio da banda Cristo Conduz.
+                </p>
+            </div>
+
+            <!-- Container Dinâmico das Músicas -->
+            <div id="repertoireList" class="space-y-2.5">
+                <!-- Itens inseridos via JavaScript -->
+            </div>
+        </section>
+
+        <!-- Área de Compartilhamento e Exportação (Parte Inferior) -->
+        <section id="shareSection" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4 text-blue-600"></i>
+                        <span>Encaminhar Anotações do Ensaio</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Envie a lista formatada com tons e cantores para o grupo da banda.</p>
+                </div>
+                <button 
+                    type="button" 
+                    onclick="togglePreview()" 
+                    class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 self-start sm:self-auto py-1"
+                >
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span id="previewToggleText">Ver prévia do texto</span>
+                </button>
+            </div>
+
+            <!-- Prévia da Mensagem Formatada (Oculta por padrão para manter visual limpo) -->
+            <div id="messagePreviewBox" class="hidden">
+                <div class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs sm:text-sm font-mono whitespace-pre-wrap leading-relaxed border border-slate-700 select-all" id="previewContent"></div>
+            </div>
+
+            <!-- Botões Principais de Ação -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Botão 1: Enviar pelo WhatsApp -->
+                <button 
+                    type="button" 
+                    onclick="sendWhatsApp()" 
+                    class="sm:col-span-1 bg-[#25D366] hover:bg-[#20bd5a] active:bg-[#1da851] text-white font-bold py-3.5 px-4 rounded-xl shadow-sm hover:shadow transition flex items-center justify-center gap-2 text-sm cursor-pointer"
+                >
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+                    </svg>
+                    <span>Enviar pelo WhatsApp</span>
+                </button>
+
+                <!-- Botão 2: Compartilhar (Web Share API) -->
+                <button 
+                    type="button" 
+                    onclick="nativeShare()" 
+                    class="sm:col-span-1 bg-slate-800 hover:bg-slate-900 active:bg-black text-white font-bold py-3.5 px-4 rounded-xl shadow-sm hover:shadow transition flex items-center justify-center gap-2 text-sm cursor-pointer"
+                >
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>Compartilhar</span>
+                </button>
+
+                <!-- Botão 3: Copiar Texto -->
+                <button 
+                    type="button" 
+                    id="copyBtn"
+                    onclick="copyRepertoire()" 
+                    class="sm:col-span-1 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm cursor-pointer"
+                >
+                    <i data-lucide="copy" id="copyIcon" class="w-4 h-4"></i>
+                    <span id="copyBtnText">Copiar Texto</span>
+                </button>
+            </div>
+
+            <!-- Botão Discreto para Limpar Ensaio -->
+            <div class="pt-2 flex justify-center border-t border-slate-100">
+                <button 
+                    type="button" 
+                    onclick="openClearModal()" 
+                    class="text-xs font-medium text-slate-400 hover:text-red-600 transition flex items-center gap-1.5 py-1.5 px-3 rounded-lg hover:bg-red-50 cursor-pointer"
+                >
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>Limpar Ensaio Atual</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé Simples -->
+    <footer class="py-5 text-center text-xs text-slate-400">
+        <p>Banda Cristo Conduz &bull; Organização de Louvor e Ensaios</p>
+    </footer>
+
+    <!-- Modal de Confirmação Customizado (Substitui confirm() nativo) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 transform transition-all">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 text-center mb-2">Limpar todo o repertório?</h3>
+            <p class="text-sm text-slate-500 text-center mb-6">
+                Todas as músicas anotadas para este ensaio serão apagadas. Essa ação não pode ser desfeita.
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button 
+                    type="button" 
+                    onclick="closeClearModal()" 
+                    class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer"
+                >
+                    Cancelar
+                </button>
+                <button 
+                    type="button" 
+                    onclick="confirmClearAll()" 
+                    class="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition cursor-pointer"
+                >
+                    Sim, limpar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificação Toast Flutuante -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium border border-slate-700">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="toastMessage">Mensagem</span>
+        </div>
+    </div>
+
+    <script>
+        // Chaves de armazenamento no localStorage
+        const STORAGE_KEYS = {
+            SONGS: 'cristo_conduz_repertorio_v1',
+            DATE: 'cristo_conduz_data_ensaio_v1'
+        };
+
+        // Estado da aplicação
+        let songs = [];
+        let previewVisible = false;
+
+        // Referências do DOM
+        const dateInput = document.getElementById('rehearsalDate');
+        const songForm = document.getElementById('songForm');
+        const editIdInput = document.getElementById('editId');
+        const singerInput = document.getElementById('singerInput');
+        const songInput = document.getElementById('songInput');
+        const keyInput = document.getElementById('keyInput');
+        const singersList = document.getElementById('singersList');
+        const repertoireList = document.getElementById('repertoireList');
+        const emptyState = document.getElementById('emptyState');
+        const songCountBadge = document.getElementById('songCountBadge');
+        const submitBtnText = document.getElementById('submitBtnText');
+        const formTitle = document.getElementById('formTitle');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+        // Inicialização ao carregar a página
+        document.addEventListener('DOMContentLoaded', () => {
+            initDate();
+            loadSongs();
+            renderSongs();
+            lucide.createIcons();
+        });
+
+        // Configura a data inicial (salva ou hoje por padrão)
+        function initDate() {
+            const savedDate = localStorage.getItem(STORAGE_KEYS.DATE);
+            if (savedDate) {
+                dateInput.value = savedDate;
+            } else {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                dateInput.value = `${year}-${month}-${day}`;
+                localStorage.setItem(STORAGE_KEYS.DATE, dateInput.value);
+            }
+
+            dateInput.addEventListener('change', () => {
+                localStorage.setItem(STORAGE_KEYS.DATE, dateInput.value);
+                updatePreviewContent();
+            });
+        }
+
+        // Carrega repertório salvo do localStorage
+        function loadSongs() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.SONGS);
+                songs = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Erro ao ler localStorage:', e);
+                songs = [];
+            }
+        }
+
+        // Salva repertório no localStorage e atualiza UI
+        function saveSongs() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SONGS, JSON.stringify(songs));
+            } catch (e) {
+                console.error('Erro ao salvar no localStorage:', e);
+            }
+            renderSongs();
+        }
+
+        // Formata primeira letra do tom para maiúscula mantendo acidentes (#, b) e menor (m)
+        function normalizeKey(rawKey) {
+            const trimmed = rawKey.trim();
+            if (!trimmed) return '';
+            return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+        }
+
+        // Submissão do formulário (Adicionar ou Atualizar música)
+        songForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const singer = singerInput.value.trim();
+            const title = songInput.value.trim();
+            const key = normalizeKey(keyInput.value);
+
+            if (!singer || !title || !key) {
+                showToast('Preencha cantor, música e tom.');
+                return;
+            }
+
+            const editingId = editIdInput.value;
+
+            if (editingId) {
+                // Atualizar música existente
+                const index = songs.findIndex(s => s.id === editingId);
+                if (index !== -1) {
+                    songs[index] = { ...songs[index], singer, title, key };
+                    showToast('Música atualizada com sucesso!');
+                }
+                cancelEdit();
+            } else {
+                // Adicionar nova música
+                const newSong = {
+                    id: Date.now().toString() + Math.random().toString(36).substring(2, 6),
+                    singer,
+                    title,
+                    key
+                };
+                songs.push(newSong);
+                showToast('Música adicionada ao repertório!');
+                
+                // Limpa apenas música e tom, mantendo o cantor caso ele cante outra seguida (ou facilita trocar)
+                songInput.value = '';
+                keyInput.value = '';
+                songInput.focus();
+            }
+
+            saveSongs();
+        });
+
+        // Prepara o formulário para editar um item
+        function editSong(id) {
+            const song = songs.find(s => s.id === id);
+            if (!song) return;
+
+            editIdInput.value = song.id;
+            singerInput.value = song.singer;
+            songInput.value = song.title;
+            keyInput.value = song.key;
+
+            formTitle.innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-amber-500"></i><span>Editando Música</span>`;
+            submitBtnText.textContent = 'Salvar Alterações';
+            cancelEditBtn.classList.remove('hidden');
+            
+            lucide.createIcons();
+            songForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            songInput.focus();
+        }
+
+        // Cancela o modo de edição
+        function cancelEdit() {
+            editIdInput.value = '';
+            singerInput.value = '';
+            songInput.value = '';
+            keyInput.value = '';
+
+            formTitle.innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-blue-600"></i><span>Adicionar Música ao Ensaio</span>`;
+            submitBtnText.textContent = 'Adicionar ao Repertório';
+            cancelEditBtn.classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        // Remove uma música da lista
+        function removeSong(id) {
+            if (editIdInput.value === id) {
+                cancelEdit();
+            }
+            songs = songs.filter(s => s.id !== id);
+            saveSongs();
+            showToast('Música removida.');
+        }
+
+        // Reordena a música (subir ou descer)
+        function moveSong(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= songs.length) return;
+
+            const temp = songs[index];
+            songs[index] = songs[targetIndex];
+            songs[targetIndex] = temp;
+
+            saveSongs();
+        }
+
+        // Atualiza sugestões de cantores já usados no ensaio
+        function updateSingersDatalist() {
+            const uniqueSingers = [...new Set(songs.map(s => s.singer))];
+            singersList.innerHTML = uniqueSingers.map(singer => `<option value="${escapeHtml(singer)}">`).join('');
+        }
+
+        // Renderiza a lista completa de músicas
+        function renderSongs() {
+            updateSingersDatalist();
+            updatePreviewContent();
+
+            const count = songs.length;
+            songCountBadge.textContent = count === 1 ? '1 música' : `${count} músicas`;
+
+            if (count === 0) {
+                emptyState.classList.remove('hidden');
+                repertoireList.innerHTML = '';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            repertoireList.innerHTML = songs.map((song, index) => {
+                const isFirst = index === 0;
+                const isLast = index === songs.length - 1;
+
+                return `
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-xs border border-slate-200/90 hover:border-blue-300 transition flex items-center justify-between gap-3 group">
+                    
+                    <!-- Ordem + Informações -->
+                    <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
+                        <!-- Número da Ordem -->
+                        <div class="w-8 h-8 rounded-xl bg-slate-900 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">
+                            ${index + 1}
+                        </div>
+
+                        <!-- Nome da Música e Cantor -->
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate" title="${escapeHtml(song.title)}">
+                                ${escapeHtml(song.title)}
+                            </h3>
+                            <div class="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 mt-0.5 truncate">
+                                <i data-lucide="mic" class="w-3.5 h-3.5 text-blue-500 shrink-0"></i>
+                                <span class="font-medium truncate">${escapeHtml(song.singer)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Badge do Tom + Ações -->
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <!-- Badge do Tom Musical -->
+                        <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-extrabold text-xs sm:text-sm min-w-[44px] text-center shadow-2xs" title="Tom da música">
+                            ${escapeHtml(song.key)}
+                        </div>
+
+                        <!-- Controles de Ordenação (Subir/Descer) -->
+                        <div class="flex flex-col gap-0.5">
+                            <button 
+                                type="button" 
+                                onclick="moveSong(${index}, -1)" 
+                                ${isFirst ? 'disabled' : ''}
+                                title="Subir na ordem"
+                                class="p-1 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+                            >
+                                <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                            </button>
+                            <button 
+                                type="button" 
+                                onclick="moveSong(${index}, 1)" 
+                                ${isLast ? 'disabled' : ''}
+                                title="Descer na ordem"
+                                class="p-1 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+                            >
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Botões Editar e Excluir -->
+                        <div class="flex items-center gap-1 border-l border-slate-100 pl-1.5 sm:pl-2">
+                            <button 
+                                type="button" 
+                                onclick="editSong('${song.id}')" 
+                                title="Editar música"
+                                class="p-2 rounded-xl text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+                            >
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button 
+                                type="button" 
+                                onclick="removeSong('${song.id}')" 
+                                title="Remover música"
+                                class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                            >
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // Formata a data YYYY-MM-DD para DD/MM/YYYY
+        function getFormattedDate() {
+            const val = dateInput.value;
+            if (!val) return 'Data não informada';
+            const [year, month, day] = val.split('-');
+            return `${day}/${month}/${year}`;
+        }
+
+        // Gera o texto formatado pronto para WhatsApp e compartilhamento
+        function generateFormattedText() {
+            const formattedDate = getFormattedDate();
+            let text = `🎶 *REPERTÓRIO DE ENSAIO - BANDA CRISTO CONDUZ* 🎶\n`;
+            text += `📅 *Data:* ${formattedDate}\n`;
+            text += `────────────────────\n\n`;
+
+            if (songs.length === 0) {
+                text += `_Nenhuma música adicionada até o momento._\n`;
+            } else {
+                songs.forEach((song, idx) => {
+                    text += `*${idx + 1}. ${song.title}*\n`;
+                    text += `   🎤 Cantor(a): ${song.singer}  |  🎹 Tom: *${song.key}*\n\n`;
+                });
+            }
+
+            text += `────────────────────\n`;
+            text += `_Enviado via App Banda Cristo Conduz_ 🙏`;
+            return text;
+        }
+
+        // Atualiza a caixa de prévia caso esteja visível
+        function updatePreviewContent() {
+            const previewEl = document.getElementById('previewContent');
+            if (previewEl) {
+                previewEl.textContent = generateFormattedText();
+            }
+        }
+
+        // Mostra/Oculta a prévia do texto formatado
+        function togglePreview() {
+            previewVisible = !previewVisible;
+            const box = document.getElementById('messagePreviewBox');
+            const toggleText = document.getElementById('previewToggleText');
+
+            if (previewVisible) {
+                updatePreviewContent();
+                box.classList.remove('hidden');
+                toggleText.textContent = 'Ocultar prévia';
+            } else {
+                box.classList.add('hidden');
+                toggleText.textContent = 'Ver prévia do texto';
+            }
+        }
+
+        // Ação 1: Enviar pelo WhatsApp
+        function sendWhatsApp() {
+            if (songs.length === 0) {
+                showToast('Adicione pelo menos uma música antes de enviar!');
+                return;
+            }
+            const text = generateFormattedText();
+            const encodedText = encodeURIComponent(text);
+            const whatsappUrl = `https://wa.me/?text=${encodedText}`;
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        // Ação 2: Compartilhar via Web Share API com fallback para cópia
+        async function nativeShare() {
+            if (songs.length === 0) {
+                showToast('Adicione pelo menos uma música antes de compartilhar!');
+                return;
+            }
+            const text = generateFormattedText();
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: `Repertório Banda Cristo Conduz - ${getFormattedDate()}`,
+                        text: text
+                    });
+                } catch (err) {
+                    // Usuário cancelou o compartilhamento nativo, não precisa exibir erro
+                    if (err.name !== 'AbortError') {
+                        copyRepertoire();
+                    }
+                }
+            } else {
+                // Fallback automático para navegadores desktop sem Web Share API
+                copyRepertoire();
+            }
+        }
+
+        // Ação 3: Copiar texto para área de transferência (compatível com iframes e mobile)
+        function copyRepertoire() {
+            if (songs.length === 0) {
+                showToast('Adicione pelo menos uma música antes de copiar!');
+                return;
+            }
+            const text = generateFormattedText();
+            
+            // Cria textarea temporário para garantir compatibilidade com document.execCommand('copy')
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            textArea.style.top = '0';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    triggerCopyFeedback();
+                } else {
+                    showToast('Não foi possível copiar automaticamente.');
+                }
+            } catch (err) {
+                console.error('Erro ao copiar:', err);
+                showToast('Erro ao copiar texto.');
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        // Feedback visual no botão de copiar
+        function triggerCopyFeedback() {
+            const copyBtn = document.getElementById('copyBtn');
+            const copyBtnText = document.getElementById('copyBtnText');
+            
+            copyBtn.classList.remove('bg-blue-50', 'text-blue-700', 'border-blue-200');
+            copyBtn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+            copyBtnText.textContent = 'Copiado!';
+            
+            showToast('Repertório copiado para a área de transferência!');
+
+            setTimeout(() => {
+                copyBtn.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+                copyBtn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+                copyBtnText.textContent = 'Copiar Texto';
+            }, 2500);
+        }
+
+        // Controle do Modal de Limpar Ensaio
+        function openClearModal() {
+            if (songs.length === 0) {
+                showToast('A lista já está vazia.');
+                return;
+            }
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeClearModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmClearAll() {
+            songs = [];
+            cancelEdit();
+            saveSongs();
+            closeClearModal();
+            showToast('Anotações do ensaio foram limpas.');
+        }
+
+        // Toast de feedback rápido
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        // Sanitização contra XSS
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
